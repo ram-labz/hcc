@@ -25,9 +25,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Check Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
+      - name: Verify Android SDK
+        shell: bash
         run: |
-          sdkmanager "platforms;android-35"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root"
+          test -f "$sdk_root/platforms/android-35/android.jar"
+          test -x "$sdk_root/build-tools/35.0.0/aapt2"
       - name: Validate and build
         run: gradle --no-daemon --console=plain :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
       - name: Upload installable debug APK
